@@ -1,8 +1,11 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import DebugSession from "@/components/DebugSession"; // TEMPORARY
 import BuyButton from "@/components/BuyButton";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/client";
+import { useRequireUser } from "@/lib/useRequireUser";
 
 type Item = {
   id: number;
@@ -17,34 +20,46 @@ function formatPrice(price: number) {
   return `S$${Number(price).toLocaleString("en-SG", { maximumFractionDigits: 2 })}`;
 }
 
-export default async function ListingPage() {
-  const supabase = await createClient();
+export default function ListingPage() {
+  const { email, ready } = useRequireUser();
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [error, setError] = useState("");
 
-  const { data: claimsData } = await supabase.auth.getClaims();
-  if (!claimsData?.claims) redirect("/login");
-  const email = claimsData.claims.user_metadata?.email as string | undefined;
+  useEffect(() => {
+    if (!ready) return;
+    createClient()
+      .from("items")
+      .select("id, what, price, category, image_urls, status")
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) setError(error.message);
+        else setItems((data ?? []) as Item[]);
+      });
+  }, [ready]);
 
-  const { data, error } = await supabase
-    .from("items")
-    .select("id, what, price, category, image_urls, status")
-    .order("created_at", { ascending: false });
-  const items = (data ?? []) as Item[];
+  function markSold(id: number) {
+    setItems((prev) => prev?.map((it) => (it.id === id ? { ...it, status: "sold" } : it)) ?? null);
+  }
+
+  if (!ready) return null; // checking session / redirecting to /login
 
   return (
     <>
       <DebugSession /> {/* TEMPORARY: remove after debugging */}
-      <Header email={email} />
+      <Header email={email ?? undefined} />
       <main className="container">
         <h1 className="page-title">Latest listings</h1>
 
-        {error && <p className="error">Could not load items: {error.message}</p>}
+        {error && <p className="error">Could not load items: {error}</p>}
 
-        {!error && items.length === 0 && (
+        {!error && items === null && <p className="empty">Loading…</p>}
+
+        {!error && items?.length === 0 && (
           <p className="empty">No items yet. Be the first to sell something.</p>
         )}
 
         <div className="grid">
-          {items.map((item) => {
+          {items?.map((item) => {
             const cover = item.image_urls?.[0];
             const isSold = item.status === "sold";
             return (
@@ -62,7 +77,7 @@ export default async function ListingPage() {
                   <p className="card-price">{formatPrice(item.price)}</p>
                   <h2 className="card-title">{item.what}</h2>
                   {item.category && <span className="tag">{item.category}</span>}
-                  <BuyButton itemId={item.id} initialSold={isSold} />
+                  <BuyButton itemId={item.id} sold={isSold} onSold={() => markSold(item.id)} />
                 </div>
               </article>
             );

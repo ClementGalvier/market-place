@@ -105,7 +105,6 @@ export default function AddItemForm() {
     }
 
     router.push("/");
-    router.refresh();
   }
 
   return (
