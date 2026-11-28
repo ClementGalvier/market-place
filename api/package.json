@@ -1,0 +1,19 @@
+{
+  "name": "market-place-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure Functions API for the staff marketplace",
+  "type": "module",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

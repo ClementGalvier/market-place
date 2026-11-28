@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://<your-project-ref>.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "<your anon / publishable key>"
+  },
+  "Host": {
+    "CORS": "http://localhost:3000",
+    "CORSCredentials": true
+  }
+}
