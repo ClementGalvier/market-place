@@ -1,13 +1,16 @@
 import { redirect } from "next/navigation";
 import Header from "@/components/Header";
+import DebugSession from "@/components/DebugSession"; // TEMPORARY
+import BuyButton from "@/components/BuyButton";
 import { createClient } from "@/lib/supabase/server";
 
 type Item = {
-  id: string;
+  id: number;
   what: string;
   price: number;
   category: string | null;
   image_urls: string[] | null;
+  status: string;
 };
 
 function formatPrice(price: number) {
@@ -23,12 +26,13 @@ export default async function ListingPage() {
 
   const { data, error } = await supabase
     .from("items")
-    .select("id, what, price, category, image_urls")
+    .select("id, what, price, category, image_urls, status")
     .order("created_at", { ascending: false });
   const items = (data ?? []) as Item[];
 
   return (
     <>
+      <DebugSession /> {/* TEMPORARY: remove after debugging */}
       <Header email={email} />
       <main className="container">
         <h1 className="page-title">Latest listings</h1>
@@ -42,9 +46,11 @@ export default async function ListingPage() {
         <div className="grid">
           {items.map((item) => {
             const cover = item.image_urls?.[0];
+            const isSold = item.status === "sold";
             return (
-              <article key={item.id} className="card">
+              <article key={item.id} className={`card${isSold ? " card-sold" : ""}`}>
                 <div className="card-image">
+                  {isSold && <span className="card-sold-label">SOLD</span>}
                   {cover ? (
                     // Plain <img>: Supabase public URLs, no next/image domain config needed.
                     <img src={cover} alt={item.what} loading="lazy" />
@@ -56,6 +62,7 @@ export default async function ListingPage() {
                   <p className="card-price">{formatPrice(item.price)}</p>
                   <h2 className="card-title">{item.what}</h2>
                   {item.category && <span className="tag">{item.category}</span>}
+                  <BuyButton itemId={item.id} initialSold={isSold} />
                 </div>
               </article>
             );

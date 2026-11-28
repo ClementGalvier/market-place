@@ -39,7 +39,11 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + "/"));
 
-  if (!isSignedIn && !isPublic) {
+  // API routes check auth themselves and answer with JSON (e.g. 401),
+  // so don't redirect them to the HTML login page.
+  const isApi = path.startsWith("/api/");
+
+  if (!isSignedIn && !isPublic && !isApi) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

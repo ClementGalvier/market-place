@@ -212,6 +212,7 @@ a {
   min-width: 0;
 }
 .card-image {
+  position: relative;
   aspect-ratio: 1 / 1;
   border-radius: 4px;
   overflow: hidden;
@@ -254,6 +255,46 @@ a {
   background: var(--surface);
   color: var(--muted);
   font-size: 12px;
+}
+
+.card-sold .card-image img {
+  opacity: 0.55;
+}
+.card-sold-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--text);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.buy {
+  margin-top: 10px;
+}
+.btn-buy {
+  height: 34px;
+  width: 100%;
+}
+.sold-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 6px;
+  background: #eceef0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.buy-error {
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: 13px;
 }
 
 /* ---------- Login ---------- */
