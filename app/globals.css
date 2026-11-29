@@ -62,7 +62,7 @@ a {
   background: var(--primary-hover);
 }
 .btn-sell {
-  background: var(--brand);
+  background: #2563eb;   /* was var(--brand) */
   color: #fff;
   height: 36px;
 }
