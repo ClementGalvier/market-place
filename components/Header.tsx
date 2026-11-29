@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SignOutButton from "./SignOutButton";
 
 export default function Header({ email }: { email?: string }) {
   return (
@@ -13,6 +14,7 @@ export default function Header({ email }: { email?: string }) {
           <Link href="/add" className="btn btn-sell">
             Sell
           </Link>
+          <SignOutButton />
         </div>
       </div>
     </header>
