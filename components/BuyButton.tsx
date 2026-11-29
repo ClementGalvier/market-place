@@ -29,7 +29,7 @@ export default function BuyButton({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(token ? { "x-supabase-auth": token } : {}),
       },
       body: JSON.stringify({ itemId }),
     }).catch(() => null);

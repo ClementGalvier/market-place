@@ -12,8 +12,13 @@ const json = (status, body) => ({ status, jsonBody: body });
 //   - "Authorization: Bearer <access_token>" (works from any domain), or
 //   - the Supabase session cookies (works when served on the same domain as the site).
 async function getUserClient(request) {
+    // Azure Static Web Apps overwrites the Authorization header on its managed API
+  // (it uses it for its own auth), so the client sends the Supabase token in a custom header.
+  const customToken = (request.headers.get("x-supabase-auth") ?? "").trim();
   const authHeader = request.headers.get("authorization") ?? "";
-  const token = authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "";
+  const token =
+    customToken ||
+    (authHeader.toLowerCase().startsWith("bearer ") ? authHeader.slice(7).trim() : "");
 
   if (token) {
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
